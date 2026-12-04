@@ -46,10 +46,17 @@ class ImageDocument(FileDocument):
 
 
 class DocumentDecorator(Document):
-    """Base decorator: forwards everything to the wrapped document. TODO: implement."""
+    """Base decorator: forwards everything to the wrapped document."""
 
     def __init__(self, document: Document):
-        raise NotImplementedError
+        self.document = document
+
+    @property
+    def key(self) -> str:
+        return self.document.key
+
+    def parse(self) -> str:
+        return self.document.parse()
 
 
 class TimedDocument(DocumentDecorator):
