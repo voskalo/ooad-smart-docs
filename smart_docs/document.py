@@ -100,8 +100,20 @@ class CachedDocument(DocumentDecorator):
     """Looks in the cache first (by ``key``); parses and stores only on a miss.
 
     After parse(), ``hit`` is True if the text came from the cache, False if it was parsed.
-    TODO: implement.
     """
 
     def __init__(self, document: Document, cache: SqliteCache):
-        raise NotImplementedError
+        super().__init__(document)
+        self.cache = cache
+        self.hit = False
+
+    def parse(self) -> str:
+        key = self.key
+        text = self.cache.get(key)
+        if text is not None:
+            self.hit = True
+            return text
+        text = self.document.parse()
+        self.cache.put(key, text)
+        self.hit = False
+        return text
