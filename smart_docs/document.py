@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -76,22 +77,23 @@ class TimedDocument(DocumentDecorator):
 
 
 class SqliteCache:
-    """A key -> text cache in SQLite (":memory:" by default, or a file that survives restarts).
-
-    TODO: implement get(key) -> str | None, put(key, text), close().
-    """
+    """A key -> text cache in SQLite (":memory:" by default, or a file that survives restarts)."""
 
     def __init__(self, path: str | Path = ":memory:"):
-        raise NotImplementedError
+        self._conn = sqlite3.connect(str(path))
+        self._conn.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, text TEXT NOT NULL)")
+        self._conn.commit()
 
     def get(self, key: str) -> str | None:
-        raise NotImplementedError
+        row = self._conn.execute("SELECT text FROM cache WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
 
     def put(self, key: str, text: str) -> None:
-        raise NotImplementedError
+        self._conn.execute("INSERT OR REPLACE INTO cache (key, text) VALUES (?, ?)", (key, text))
+        self._conn.commit()
 
     def close(self) -> None:
-        raise NotImplementedError
+        self._conn.close()
 
 
 class CachedDocument(DocumentDecorator):
