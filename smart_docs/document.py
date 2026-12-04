@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -60,10 +61,18 @@ class DocumentDecorator(Document):
 
 
 class TimedDocument(DocumentDecorator):
-    """Measures how long parse() takes; keeps it in ``last_duration`` (seconds, None before the first call).
+    """Measures how long parse() takes; keeps it in ``last_duration`` (seconds, None before the first call)."""
 
-    TODO: implement.
-    """
+    def __init__(self, document: Document):
+        super().__init__(document)
+        self.last_duration: float | None = None
+
+    def parse(self) -> str:
+        start = time.perf_counter()
+        try:
+            return super().parse()
+        finally:
+            self.last_duration = time.perf_counter() - start
 
 
 class SqliteCache:
